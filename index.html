@@ -1,66 +1,39 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+    <meta name="viepwort" content="width=device-width, initial-scale=1.0">
     <title>Type Master</title>
-
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body>
-
+<body class="dark">
     <header>
-        <h1>⌨ Type Master</h1>
-        <p>Test your typing speed and accuracy</p>
+        <h1>Type Master</h1>
     </header>
 
-
     <main class="container">
-
-        <!-- TEST MODES -->
         <section class="mode-section">
-
             <button class="time-btn" data-time="15">15s</button>
             <button class="time-btn" data-time="30">30s</button>
             <button class="time-btn" data-time="60">60s</button>
             <button class="time-btn" data-time="120">120s</button>
 
-        </section>
-
-
-        <!-- TIMER -->
-        <section class="timer-section">
-
-            <h2 id="timer">30</h2>
-            <p>Seconds Remaining</p>
+            <select id="theme" aria-label="Theme">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+                <option value="dracula">Dracula</option>
+            </select>
 
         </section>
 
 
-        <!-- TYPING AREA -->
-        <section class="typing-section">
-
-            <div id="word-container">
-                <!-- Dynamic letters will appear here -->
-            </div>
-
-            <input
-                type="text"
-                id="input-field"
-                placeholder="Start typing here..."
-                autocomplete="off"
-                spellcheck="false"
-            >
-
-        </section>
-
-
-        <!-- LIVE STATISTICS -->
         <section class="stats-section">
+
+            <div class="stat">
+                <h2 id="timer">30</h2>
+                <p>Seconds left</p>
+            </div>
 
             <div class="stat">
                 <h2 id="wpm">0</h2>
@@ -74,36 +47,34 @@
 
         </section>
 
+        <section class="typing-section">
 
-        <!-- RESET -->
+            <div id="word-container"></div>
+
+            <input
+                type="text"
+                id="input-field"
+                placeholder="Start typing here..."
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+            >
+        </section>
+
+
         <button id="resetBtn">Restart Test</button>
-
-
-        <!-- RESULTS -->
         <section id="result-section">
-
             <h2>Test Results</h2>
 
-            <p>Raw WPM: <span id="rawWpm">0</span></p>
-
             <p>Net WPM: <span id="netWpm">0</span></p>
-
+            <p>Raw WPM: <span id="rawWpm">0</span></p>
             <p>Accuracy: <span id="finalAccuracy">0%</span></p>
-
             <p>Correct Characters: <span id="correctChars">0</span></p>
-
             <p>Incorrect Characters: <span id="incorrectChars">0</span></p>
-
-            <p>Extra Characters: <span id="extraChars">0</span></p>
-
-            <p>Consistency: <span id="consistency">0%</span></p>
-
+            <p>Personal Best: <span id="best">0</span> WPM</p>
         </section>
 
     </main>
-
-
     <script src="script.js"></script>
-
 </body>
 </html>

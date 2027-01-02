@@ -1,159 +1,194 @@
 
-* {
+.dark{
+    --bg: #202124;
+    --panel: #292b2e;
+    --text: #d1d5db;
+    --muted: #8b9098;
+    --accent: #e2b714;
+    --correct: #7cc576;
+    --incorrect: #ff6464;
+}
+.light{
+    --bg: #f5f5f4;
+    --panel: #e7e5e4;
+    --text: #292524;
+    --muted: #6f6862;
+    --accent: #a34a07;
+    --correct: #23702b;
+    --incorrect: #c81e1e;
+}
+
+.dracula{
+    --bg: #282a36;
+    --panel: #343746;
+    --text: #f8f8f2;
+    --muted: #97a3cf;
+    --accent: #bd93f9;
+    --correct: #50fa7b;
+    --incorrect: #ff6e6e;
+}
+
+*{
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
-body {
-    background: #202124;
-    color: #d1d5db;
+body{
+    background: var(--bg);
+    color: var(--text);
     font-family: Arial, sans-serif;
     text-align: center;
 }
 
-header {
+header{
     padding: 30px;
 }
 
-header h1 {
-    color: #e2b714;
+header h1{
+    color: var(--accent);
     margin-bottom: 10px;
 }
 
-.container {
+.container{
     max-width: 900px;
     margin: auto;
     padding: 20px;
 }
 
 
-/* MODE BUTTONS */
+/* buttons*/
 
-.mode-section {
-    margin: 25px;
-}
-
-button {
+button,
+select{
     padding: 10px 20px;
     margin: 5px;
     border: none;
     border-radius: 5px;
+    font-size: 14px;
     cursor: pointer;
-    background: #444;
-    color: white;
+    background: var(--panel);
+    color: var(--text);
 }
 
-button:hover {
-    background: #e2b714;
-    color: #222;
+button:hover,
+button.active{
+    background: var(--accent);
+    color: var(--bg);
 }
 
 
-/* TIMER */
+/* stats */
 
-.timer-section {
+.stats-section{
+    display: flex;
+    justify-content: center;
+    gap: 50px;
     margin: 30px;
 }
 
-#timer {
-    font-size: 40px;
-    color: #e2b714;
+.stat h2{
+    color: var(--accent);
+    font-size: 32px;
 }
 
 
-/* TYPING AREA */
-
-.typing-section {
+/* typing area */
+.typing-section{
     margin: 30px 0;
 }
 
-#word-container {
-    min-height: 100px;
-    padding: 20px;
-    font-size: 25px;
-    line-height: 1.8;
+/* Shows 3 lines. script.js scrolls it as the user types. */
+#word-container{
+    position: relative;
+    height: 150px;
+    overflow: hidden;
+    padding: 0 20px;
+    font-family: Consolas, Menlo, monospace;
+    font-size: 24px;
+    line-height: 50px;
     text-align: left;
-    background: #292b2e;
+    background: var(--panel);
     border-radius: 8px;
-    overflow-wrap: anywhere;
+    opacity: 0.5;
 }
 
-.letter {
-    color: #777;
+/* Added while the input is focused */
+#word-container.focused{
+    opacity: 1;
 }
 
-.correct {
-    color: #6aaa64;
+.letter{
+    color: var(--muted);
 }
 
-.incorrect {
-    color: #f04747;
+.correct{
+    color: var(--correct);
 }
 
-.current {
-    border-bottom: 2px solid #e2b714;
+.incorrect{
+    color: var(--incorrect);
+    text-decoration: underline;
+}
+
+/* Blinking caret on the left of the current letter */
+.current{
+    box-shadow: -2px 0 var(--accent);
+    animation: blink 1s infinite;
+}
+
+@keyframes blink{
+    50% { box-shadow: -2px 0 transparent; }
 }
 
 
-/* INPUT */
 
-#input-field {
+#input-field{
     width: 100%;
     padding: 15px;
     margin-top: 20px;
     font-size: 18px;
-    background: #333;
-    color: white;
-    border: 1px solid #555;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--muted);
     border-radius: 5px;
     outline: none;
 }
 
-#input-field:focus {
-    border-color: #e2b714;
+#input-field:focus{
+    border-color: var(--accent);
 }
 
 
-/* STATISTICS */
-
-.stats-section {
-    display: flex;
-    justify-content: center;
-    gap: 70px;
-    margin: 30px;
-}
-
-.stat h2 {
-    color: #e2b714;
-    font-size: 30px;
-}
 
 
-/* RESULTS */
-
-#result-section {
+#result-section{
     display: none;
-    background: #292b2e;
+    background: var(--panel);
     padding: 25px;
     margin-top: 30px;
     border-radius: 8px;
 }
 
-#result-section p {
+#result-section p{
     margin: 10px;
 }
 
+#result-section span{
+    color: var(--accent);
+    font-weight: bold;
+}
 
-/* RESPONSIVE */
 
-@media (max-width: 600px) {
 
-    .stats-section {
+
+@media(max-width: 600px){
+
+    .stats-section{
         gap: 25px;
     }
 
-    #word-container {
+    #word-container{
         font-size: 20px;
     }
 
