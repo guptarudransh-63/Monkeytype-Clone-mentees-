@@ -1,258 +1,237 @@
 
-// ==================================
-// GLOBAL VARIABLES
-// ==================================
-
-let allLetters = [];
-
-let timer = 30;
-
-let timeLeft = 30;
-
-let timerInterval = null;
-
-let testStarted = false;
-
-let testFinished = false;
-
-let selectedMode = "time";
-
-let words = [
-    "Welcome to Type Master",
-    "Practice makes a person perfect",
-    "JavaScript is fun to learn",
-    "Consistency is the key to success",
-    "Coding improves problem solving skills"
+let sentences = [
+    "welcome to type master",
+    "practice makes a person perfect",
+    "javascript is fun to learn",
+    "consistency is the key to success",
+    "coding improves problem solving skills",
+    "small steps every day lead to big results",
+    "the quick brown fox jumps over the lazy dog",
+    "good things take time so keep going",
+    "reading code is as important as writing it",
+    "every expert was once a beginner"
 ];
 
+let allLetters = [];       //all the letter spans on the page
+let timer = 30;            //length of the test in seconds
+let timeLeft = 30;
+let timerInterval = null;
+let testStarted = false;
 
-// ==================================
-// DOM ELEMENTS
-// ==================================
+
 
 const wordContainer = document.getElementById("word-container");
-
 const inputField = document.getElementById("input-field");
+const resultSection = document.getElementById("result-section");
+const themeSelect = document.getElementById("theme");
 
-
-// ==================================
-// TASK 1: DYNAMIC WORD RENDERING
-// ==================================
-
-function loadNewText() {
-
-    // TODO: Select a random sentence
-    // TODO: Clear previous letters
-    // TODO: Split sentence into characters
-    // TODO: Create span for each character
-    // TODO: Add letter class
-    // TODO: Append spans to container
-    // TODO: Add current class to first letter
-    // TODO: Update allLetters
-
+// Short helper to change the text of an element
+function setText(id, text){
+    document.getElementById(id).textContent = text;
 }
 
 
-// ==================================
-// TASK 2: TRACK TYPING
-// ==================================
+function loadNewText(){
 
-function updateLetterDetails(input) {
+    //join random sentences until there is enough text for the chosen time
+    let text = "";
 
-    // TODO: Read each typed character
-    // TODO: Compare with expected character
-    // TODO: Add correct class
-    // TODO: Add incorrect class
-    // TODO: Remove old classes when backspacing
-    // TODO: Move current class
-    // TODO: Handle empty input
-    // TODO: Prevent out-of-bounds errors
+    while (text.length < timer * 10) {
+        const randomIndex = Math.floor(Math.random() * sentences.length);
+        text += sentences[randomIndex] + " ";
+    }
 
+    text = text.trim();
+
+    //remove the old letters, then make one span for each character
+    wordContainer.innerHTML = "";
+
+    for (const character of text){
+        const span = document.createElement("span");
+        span.classList.add("letter");
+        span.textContent = character;
+        wordContainer.appendChild(span);
+    }
+
+    //the letters are new, so select them again
+    allLetters = document.querySelectorAll(".letter");
+    updateLetterDetails("");
 }
 
 
-// ==================================
-// TASK 3: TIMER
-// ==================================
 
-function startTimer() {
+// Checks every letter again each time, so Backspace and empty input just work
+function updateLetterDetails(input){
 
-    // TODO: Start only once
-    // TODO: Use setInterval()
-    // TODO: Decrease timeLeft every second
-    // TODO: Update timer display
-    // TODO: Stop at zero
-    // TODO: Call endTest()
+    for (let i = 0; i < allLetters.length; i++){
+        const letter = allLetters[i];
+        letter.classList.remove("correct", "incorrect", "current");
 
+        if (i < input.length) {
+            if (input[i] === letter.textContent){
+                letter.classList.add("correct");
+            } 
+            else{
+                letter.classList.add("incorrect");
+            }
+        }
+    }
+
+    //only move .current if there is a letter left (prevents the TypeError)
+    if (input.length < allLetters.length){
+        const currentLetter = allLetters[input.length];
+        currentLetter.classList.add("current");
+
+        //scroll so the current line stays visible (one line is 50px)
+        wordContainer.scrollTop = currentLetter.offsetTop - 60;
+    }
 }
 
 
-// ==================================
-// TASK 4: CALCULATE WPM
-// ==================================
 
-function calculateWPM() {
+function startTimer(){
+    //start only once
+    if(testStarted) return;
+    testStarted = true;
 
-    // TODO: Count correctly typed characters
-    // TODO: Convert characters into words
-    // TODO: Calculate words per minute
-    // TODO: Update WPM display
+    timerInterval = setInterval(function(){
 
+        timeLeft--;
+        setText("timer", timeLeft);
+        setText("wpm", calculateWPM(countCorrect()));
+
+        if (timeLeft === 0){
+            endTest();
+        }
+    }, 1000);
 }
 
 
-// ==================================
-// TASK 5: CALCULATE ACCURACY
-// ==================================
+function countCorrect(){
+    return document.querySelectorAll(".correct").length;
+}
 
-function calculateAccuracy() {
+// 5 characters count as one word
+function calculateWPM(characters){
 
-    // TODO: Count correct characters
-    // TODO: Count total typed characters
-    // TODO: Calculate accuracy percentage
-    // TODO: Update accuracy display
+    const secondsUsed = timer - timeLeft;
+    if (secondsUsed === 0) return 0;
 
+    const minutes = secondsUsed/60;
+    return Math.round(characters/5/minutes);
+}
+
+function calculateAccuracy(){
+
+    const typed = inputField.value.length;
+    if (typed === 0) return 100;
+
+    return Math.round(countCorrect() / typed * 100);
+}
+
+function endTest(){
+    clearInterval(timerInterval);
+    inputField.disabled = true;
+    calculateResults();
+    resultSection.style.display = "block";
 }
 
 
-// ==================================
-// TASK 6: END TEST
-// ==================================
+function resetTest(){
 
-function endTest() {
+    clearInterval(timerInterval);
+    testStarted = false;
+    timeLeft = timer;
 
-    // TODO: Stop timer
-    // TODO: Disable input
-    // TODO: Calculate final statistics
-    // TODO: Display results section
+    setText("timer", timer);
+    setText("wpm", 0);
+    setText("accuracy", "100%");
+    resultSection.style.display = "none";
 
+    inputField.value = "";
+    inputField.disabled = false;
+
+    loadNewText();
+    inputField.focus();
 }
 
+function changeTimeMode(seconds){
 
-// ==================================
-// TASK 7: RESET TEST
-// ==================================
+    timer = seconds;
 
-function resetTest() {
-
-    // TODO: Clear input field
-    // TODO: Stop previous timer
-    // TODO: Reset timer values
-    // TODO: Reset WPM and accuracy
-    // TODO: Hide results
-    // TODO: Load new text
-    // TODO: Enable input
-
-}
-
-
-// ==================================
-// TASK 8: CHANGE TIME MODE
-// ==================================
-
-function changeTimeMode(seconds) {
-
-    // TODO: Update selected time
-    // TODO: Update timer
-    // TODO: Reset test
-
-}
-
-
-// ==================================
-// TASK 9: DETAILED RESULTS
-// ==================================
-
-function calculateResults() {
-
-    // TODO: Calculate raw WPM
-    // TODO: Calculate net WPM
-    // TODO: Calculate correct characters
-    // TODO: Calculate incorrect characters
-    // TODO: Calculate extra characters
-    // TODO: Calculate consistency
-    // TODO: Display all results
-
-}
-
-
-// ==================================
-// TASK 10: PERSONAL BEST
-// ==================================
-
-function savePersonalBest(wpm) {
-
-    // TODO: Read previous best from localStorage
-    // TODO: Compare current WPM
-    // TODO: Save new best if higher
-
-}
-
-
-// ==================================
-// EVENT LISTENERS
-// ==================================
-
-
-// Input event
-inputField.addEventListener("input", function() {
-
-    // TODO: Start timer on first keystroke
-    // TODO: Call updateLetterDetails()
-    // TODO: Update WPM and accuracy
-
-});
-
-
-// Keyboard event
-inputField.addEventListener("keydown", function(event) {
-
-    // TODO: Handle Backspace
-    // TODO: Handle Escape
-    // TODO: Handle Tab + Enter shortcut
-
-});
-
-
-// Reset button
-document.getElementById("resetBtn")
-    .addEventListener("click", resetTest);
-
-
-// Time mode buttons
-document.querySelectorAll(".time-btn").forEach(button => {
-
-    button.addEventListener("click", function() {
-
-        // TODO: Get selected time from data-time
-        // TODO: Call changeTimeMode()
-
+    // Highlight the chosen button
+    document.querySelectorAll(".time-btn").forEach(button => {
+        button.classList.toggle("active", Number(button.dataset.time) === timer);
     });
 
+    resetTest();
+}
+
+
+function calculateResults(){
+
+    const typed = inputField.value.length;
+    const correct = countCorrect();
+    const netWpm = calculateWPM(correct);
+
+    setText("netWpm", netWpm);                  // only correct characters
+    setText("rawWpm", calculateWPM(typed));     // everything typed
+    setText("finalAccuracy", calculateAccuracy() + "%");
+    setText("correctChars", correct);
+    setText("incorrectChars", typed - correct);
+    setText("best", savePersonalBest(netWpm));
+}
+
+// Each time mode has its own best score, saved as "best15", "best30" ...
+function savePersonalBest(wpm){
+    const oldBest = Number(localStorage.getItem("best" + timer));
+    const newBest = Math.max(oldBest, wpm);
+    localStorage.setItem("best" + timer, newBest);
+    return newBest;
+}
+
+function changeTheme(theme){
+    document.body.className = theme;
+    themeSelect.value = theme;
+    localStorage.setItem("theme", theme);
+}
+
+//eveent listeners
+
+inputField.addEventListener("input", function() {
+
+    startTimer();
+    updateLetterDetails(inputField.value);
+    setText("accuracy", calculateAccuracy() + "%");
+
+    //fnished the whole text before the time ran out
+    if (inputField.value.length >= allLetters.length) {
+        endTest();
+    }
 });
 
-
-// Focus event
-inputField.addEventListener("focus", function() {
-
-    // TODO: Highlight typing area
-
+//brighten the text when the input is focused, dim it when it is not
+inputField.addEventListener("focus", function(){
+    wordContainer.classList.add("focused");
 });
 
-
-// Blur event
-inputField.addEventListener("blur", function() {
-
-    // TODO: Remove focus styling
-
+inputField.addEventListener("blur", function(){
+    wordContainer.classList.remove("focused");
 });
 
+document.getElementById("resetBtn").addEventListener("click", resetTest);
 
-// Page initialization
-document.addEventListener("DOMContentLoaded", function() {
+document.querySelectorAll(".time-btn").forEach(button => {
+    button.addEventListener("click", function() {
+        changeTimeMode(Number(button.dataset.time));
+    });
+});
 
-    // TODO: Load initial text
-    // TODO: Set initial timer
-    // TODO: Focus input field
+themeSelect.addEventListener("change", function(){
+    changeTheme(themeSelect.value);
+});
 
+document.addEventListener("DOMContentLoaded", function(){
+    changeTheme(localStorage.getItem("theme") || "dark");
+    changeTimeMode(30);
 });
